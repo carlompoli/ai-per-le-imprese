@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SWOT interattiva</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --border: #e0e7ff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --strength: #d1fae5;
+      --weakness: #fee2e2;
+      --opportunity: #e0f2fe;
+      --threat: #fef3c7;
+      --accent: #3b82f6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #eef2ff 0%, #f9fafb 45%, #ecfeff 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 28px 18px 60px;
+    }
+
+    .app {
+      width: min(1200px, 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 3vw, 36px);
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      max-width: 720px;
+      line-height: 1.5;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(15, 23, 42, 0.08);
+      padding: 18px;
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr 220px 150px 140px;
+      gap: 12px;
+      align-items: end;
+    }
+
+    label {
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 14px;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    textarea, select, input[type="range"], button {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      font-size: 15px;
+      font-family: inherit;
+      background: #f9fafb;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.1s;
+    }
+
+    textarea:focus, select:focus, input[type="range"]:focus, button:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    input[type="range"] {
+      padding: 0;
+      height: 44px;
+      accent-color: var(--accent);
+      background: linear-gradient(90deg, #eff6ff, #dbeafe);
+    }
+
+    button {
+      background: var(--accent);
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(59, 130, 246, 0.25);
+    }
+
+    button.secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+
+    .board {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+
+    .quadrant {
+      border-radius: 16px;
+      border: 1px dashed var(--border);
+      background: rgba(255, 255, 255, 0.85);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 260px;
+    }
+
+    .quadrant header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      margin: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .quadrant h2 {
+      margin: 0;
+      font-size: 18px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .counter {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 16px 0;
+    }
+
+    .tag {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 12px;
+      color: #111827;
+    }
+
+    .items {
+      padding: 8px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 12px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: start;
+    }
+
+    .card strong {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .card .meta {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pill {
+      border-radius: 8px;
+      padding: 6px 10px;
+      background: #f3f4f6;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    @media (max-width: 960px) {
+      .input-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <p class="pill">Workshop veloce</p>
+      <h1>SWOT interattiva</h1>
+      <p class="subtitle">Raccogli in pochi secondi punti di forza, debolezze, opportunità e minacce. Ogni elemento può essere modificato, ordinato per impatto e salvato nella sessione corrente del browser.</p>
+    </header>
+
+    <section class="panel">
+      <div class="input-grid">
+        <div>
+          <label for="idea">Idea / insight</label>
+          <textarea id="idea" placeholder="Esempio: prodotto riconosciuto dal mercato"></textarea>
+        </div>
+        <div>
+          <label for="category">Categoria</label>
+          <select id="category">
+            <option value="strength">Forza</option>
+            <option value="weakness">Debolezza</option>
+            <option value="opportunity">Opportunità</option>
+            <option value="threat">Minaccia</option>
+          </select>
+        </div>
+        <div>
+          <label for="impact">Impatto</label>
+          <input type="range" id="impact" min="1" max="5" step="1" value="3" />
+          <div class="meta" id="impact-label">Impatto: 3/5</div>
+        </div>
+        <div>
+          <label>&nbsp;</label>
+          <button id="add-btn">➕ Aggiungi</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="board" aria-live="polite">
+      <div class="quadrant" data-type="strength">
+        <header style="background: var(--strength);">
+          <h2>Forze</h2>
+          <span class="counter" data-counter="strength">0</span>
+        </header>
+        <div class="tags">
+          <span class="tag" style="background: var(--strength);">Brand</span>
+          <span class="tag" style="background: var(--strength);">Qualità</span>
+          <span class="tag" style="background: var(--strength);">Clienti fedeli</span>
+        </div>
+        <div class="items" id="strength-list"></div>
+      </div>
+
+      <div class="quadrant" data-type="weakness">
+        <header style="background: var(--weakness);">
+          <h2>Debolezze</h2>
+          <span class="counter" data-counter="weakness">0</span>
+        </header>
+        <div class="tags">
+          <span class="tag" style="background: var(--weakness);">Budget limitato</span>
+          <span class="tag" style="background: var(--weakness);">Processi</span>
+          <span class="tag" style="background: var(--weakness);">Tecnologia</span>
+        </div>
+        <div class="items" id="weakness-list"></div>
+      </div>
+
+      <div class="quadrant" data-type="opportunity">
+        <header style="background: var(--opportunity);">
+          <h2>Opportunità</h2>
+          <span class="counter" data-counter="opportunity">0</span>
+        </header>
+        <div class="tags">
+          <span class="tag" style="background: var(--opportunity);">Nuovi mercati</span>
+          <span class="tag" style="background: var(--opportunity);">Partnership</span>
+          <span class="tag" style="background: var(--opportunity);">Trend</span>
+        </div>
+        <div class="items" id="opportunity-list"></div>
+      </div>
+
+      <div class="quadrant" data-type="threat">
+        <header style="background: var(--threat);">
+          <h2>Minacce</h2>
+          <span class="counter" data-counter="threat">0</span>
+        </header>
+        <div class="tags">
+          <span class="tag" style="background: var(--threat);">Concorrenti</span>
+          <span class="tag" style="background: var(--threat);">Regolatorio</span>
+          <span class="tag" style="background: var(--threat);">Ritardi supply</span>
+        </div>
+        <div class="items" id="threat-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const ideaInput = document.getElementById("idea");
+    const categorySelect = document.getElementById("category");
+    const impactRange = document.getElementById("impact");
+    const impactLabel = document.getElementById("impact-label");
+    const addBtn = document.getElementById("add-btn");
+    const state = JSON.parse(localStorage.getItem("swot-session") || "{}") || {};
+
+    const categories = {
+      strength: { list: document.getElementById("strength-list"), label: "Forza", color: "var(--strength)" },
+      weakness: { list: document.getElementById("weakness-list"), label: "Debolezza", color: "var(--weakness)" },
+      opportunity: { list: document.getElementById("opportunity-list"), label: "Opportunità", color: "var(--opportunity)" },
+      threat: { list: document.getElementById("threat-list"), label: "Minaccia", color: "var(--threat)" }
+    };
+
+    function render() {
+      Object.keys(categories).forEach((type) => {
+        const items = state[type] || [];
+        const container = categories[type].list;
+        container.innerHTML = "";
+        const counter = document.querySelector(`[data-counter="${type}"]`);
+        counter.textContent = `${items.length} elementi`;
+
+        const sorted = [...items].sort((a, b) => b.impact - a.impact);
+
+        sorted.forEach((item) => {
+          const card = document.createElement("article");
+          card.className = "card";
+          card.innerHTML = `
+            <div>
+              <strong>${item.text}</strong>
+              <div class="meta">Impatto: ${"★".repeat(item.impact)}${"☆".repeat(5 - item.impact)}</div>
+            </div>
+            <div class="actions">
+              <button class="secondary" data-action="edit">✏️</button>
+              <button class="secondary" data-action="delete">🗑️</button>
+            </div>
+          `;
+
+          card.querySelector('[data-action="edit"]').addEventListener("click", () => editItem(type, item.id));
+          card.querySelector('[data-action="delete"]').addEventListener("click", () => deleteItem(type, item.id));
+          container.appendChild(card);
+        });
+      });
+
+      localStorage.setItem("swot-session", JSON.stringify(state));
+    }
+
+    function addItem() {
+      const text = ideaInput.value.trim();
+      const category = categorySelect.value;
+      const impact = Number(impactRange.value);
+      if (!text) {
+        ideaInput.focus();
+        return;
+      }
+
+      const entry = { id: crypto.randomUUID(), text, impact };
+      state[category] = [...(state[category] || []), entry];
+      ideaInput.value = "";
+      ideaInput.focus();
+      render();
+    }
+
+    function deleteItem(category, id) {
+      state[category] = (state[category] || []).filter((item) => item.id !== id);
+      render();
+    }
+
+    function editItem(category, id) {
+      const item = (state[category] || []).find((entry) => entry.id === id);
+      if (!item) return;
+      const newText = prompt("Modifica l'elemento", item.text);
+      if (newText !== null && newText.trim() !== "") {
+        item.text = newText.trim();
+        const newImpact = Number(prompt("Valuta di nuovo l'impatto (1-5)", String(item.impact)));
+        if (!Number.isNaN(newImpact) && newImpact >= 1 && newImpact <= 5) {
+          item.impact = newImpact;
+        }
+        render();
+      }
+    }
+
+    addBtn.addEventListener("click", addItem);
+    ideaInput.addEventListener("keydown", (e) => {
+      if (e.metaKey || e.ctrlKey) return;
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        addItem();
+      }
+    });
+
+    impactRange.addEventListener("input", () => {
+      impactLabel.textContent = `Impatto: ${impactRange.value}/5`;
+    });
+
+    render();
+  </script>
+</body>
+</html>
